@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2418">
+<title>فعاليات رمضان | زهب الوردة</title>
+<style>
+:root{--bg:#07150f;--panel:#10251a;--panel2:#153323;--gold:#d8b66a;--green:#2c8a55;--text:#f5f4ed;--muted:#b9c7bc;--line:#294735}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173b29 0,#07150f 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#081810cc}
+.brand{color:var(--gold);font-size:14px;letter-spacing:2px}.hero h1{font-size:clamp(28px,6vw,48px);margin:8px 0}.hero p{color:var(--muted);margin:0 0 18px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:#0a1b12;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+button,.navbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 15px;border-radius:12px;font:inherit;cursor:pointer}
+button.primary{background:var(--green);border-color:#4eaa70}button.gold{background:#4a3a1c;border-color:var(--gold);color:#ffe5a4}
+main{max-width:1050px;margin:auto;padding:22px 16px 70px}.section{display:none}.section.active{display:block}
+.card{background:linear-gradient(145deg,#11291d,#0d2017);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 10px 30px #0003}
+h2{color:var(--gold);margin:0 0 12px;font-size:24px}h3{margin:0 0 8px;color:#f5e4b6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.stat{font-size:28px;color:var(--gold);font-weight:bold}
+.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 11px;color:#d9e7dc;margin:3px;font-size:13px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #365542;background:#07150f;color:white;font:inherit;margin:5px 0 12px}
+label{display:block;color:var(--muted);font-size:14px}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold)}
+.notice{background:#302817;border:1px solid #80652e;padding:12px;border-radius:12px;color:#ffe6ae}
+footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:600px){nav{justify-content:stretch}nav button{flex:1 1 40%;font-size:14px}main{padding:14px 10px 45px}.card{padding:15px}}
+</style></head>
+<body>
+<header class="hero">
+ <div class="brand">✦ رمضان يجمعنا ✦</div>
+ <h1>فعاليات رمضان – زهب الوردة</h1>
+ <p>ملتقى يجمعنا بالمحبة والمنافسة والروح الرمضانية</p>
+ <span class="tag">الموقع: ملعب زهب الوردة</span><span class="tag">1448 هـ</span>
+</header>
+<nav>
+ <button onclick="show('home')">الرئيسية</button><button onclick="show('events')">الفعاليات</button>
+ <button onclick="show('register')">تسجيل المشاركين</button><button onclick="show('schedule')">الجدول</button>
+ <button onclick="show('results')">النتائج</button><button onclick="show('committees')">اللجان</button>
+ <button onclick="show('admin')">الإدارة</button>
+</nav>
+<main>
+<section id="home" class="section active">
+ <div class="card"><h2>أهلاً بكم في فعاليات رمضان</h2><p>منصة تنظيمية لعرض الفعاليات واستقبال تسجيل المشاركين ومتابعة الجداول والنتائج.</p><button class="primary" onclick="show('register')">سجّل مشاركتك</button></div>
+ <div class="grid">
+  <div class="card"><div class="stat" id="countEvents">0</div><div class="muted">فعالية معلنة</div></div>
+  <div class="card"><div class="stat" id="countPeople">0</div><div class="muted">مشارك مسجل على هذا الجهاز</div></div>
+  <div class="card"><div class="stat" id="countResults">0</div><div class="muted">نتيجة منشورة</div></div>
+ </div>
+ <div class="card"><h2>رسالتنا</h2><p>تعزيز التواصل والتعاون، واستثمار الوقت، وإحياء أجواء رمضان من خلال البرامج الرياضية والثقافية والمجلس الرمضاني.</p></div>
+ <div class="notice">تنبيه: هذه نسخة تجريبية تحفظ البيانات على المتصفح الحالي فقط. لا تصل التسجيلات تلقائياً إلى الإدارة ولا توجد قاعدة بيانات مشتركة حتى يتم ربطها بخادم.</div>
+</section>
+<section id="events" class="section"><div class="card"><h2>الفعاليات</h2><div id="eventList" class="grid"></div></div></section>
+<section id="register" class="section"><div class="card"><h2>تسجيل مشارك</h2>
+<form id="regForm"><label>الاسم الكامل</label><input name="name" required placeholder="اكتب اسمك"><label>رقم التواصل</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx"><label>الفعالية</label><select name="event" id="eventSelect"></select><label>ملاحظات (اختياري)</label><textarea name="notes" rows="3"></textarea><button class="primary">إرسال التسجيل</button></form><p id="regMsg" class="muted"></p></div></section>
+<section id="schedule" class="section"><div class="card"><h2>جدول الفعاليات</h2><div id="scheduleList"></div></div></section>
+<section id="results" class="section"><div class="card"><h2>النتائج والترتيب</h2><div id="resultList"></div></div></section>
+<section id="committees" class="section"><div class="card"><h2>اللجان التنظيمية</h2><div class="grid" id="committeeList"></div></div></section>
+<section id="admin" class="section">
+ <div class="card"><h2>لوحة الإدارة</h2><p class="muted">دخول تجريبي محلي، وليس نظام صلاحيات آمناً للنشر.</p><label>رمز الدخول التجريبي</label><input id="pin" type="password" placeholder="أدخل الرمز"><button class="gold" onclick="login()">دخول</button><p id="loginMsg" class="small"></p></div>
+ <div id="adminPanel" style="display:none">
+  <div class="card"><h2>إضافة فعالية</h2><form id="eventForm"><label>اسم الفعالية</label><input name="title" required><label>التصنيف</label><select name="category"><option>رياضية</option><option>ثقافية</option><option>المجلس</option></select><label>التاريخ والوقت</label><input name="when" placeholder="يحدد لاحقاً"><label>التفاصيل</label><textarea name="details"></textarea><button class="primary">إضافة</button></form></div>
+  <div class="card"><h2>إضافة نتيجة</h2><form id="resultForm"><label>الفعالية / المباراة</label><input name="match" required><label>النتيجة أو الترتيب</label><input name="score" required><button class="primary">نشر النتيجة</button></form></div>
+  <div class="card"><h2>التسجيلات على هذا الجهاز</h2><div id="registrations"></div></div>
+ </div>
+</section>
+</main>
+<footer>فعاليات رمضان – زهب الوردة <div class="small">رمضان يجمعنا</div></footer>
+<script>
+const committees=[
+ ['رئيس اللجنة',['فايز محمد الشهري']],['نائب رئيس اللجنة',['سعد أحمد الشهري']],
+ ['اللجنة الرياضية',['معيض أحمد','عايض خزيم','محمد أحمد','محمد سعيد']],
+ ['اللجنة الثقافية',['ماجد سعيد عيسى','سلمان محمد سالم','بندر سعيد عيسى','علي محمد محمد']],
+ ['اللجنة الإعلامية',['فايز الشهري']],['اللجنة المالية',['فايز الشهري']]
+];
+const defaults=[
+ {title:'دوري كرة الطائرة',category:'رياضية',when:'يحدد لاحقاً',details:'منافسات كرة الطائرة بين المشاركين'},
+ {title:'مسابقات ثقافية',category:'ثقافية',when:'يحدد لاحقاً',details:'أسئلة ومنافسات ثقافية متنوعة'},
+ {title:'المجلس الرمضاني',category:'المجلس',when:'يحدد لاحقاً',details:'لقاء اجتماعي وقهوة وشاي وأجواء رمضانية'},
+ {title:'ألعاب شعبية وترفيهية',category:'رياضية',when:'يحدد لاحقاً',details:'البلوت، الشطرنج، الضومنة وغيرها'}
+];
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let events=get('zw_events',defaults), regs=get('zw_regs',[]), results=get('zw_results',[]);
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');render();window.scrollTo(0,0)}
+function render(){
+ document.getElementById('countEvents').textContent=events.length;document.getElementById('countPeople').textContent=regs.length;document.getElementById('countResults').textContent=results.length;
+ document.getElementById('eventList').innerHTML=events.map(e=>`<div class="card"><span class="tag">${e.category}</span><h3>${esc(e.title)}</h3><p>${esc(e.details||'')}</p><div class="small">${esc(e.when||'')}</div></div>`).join('')||'لا توجد فعاليات حالياً';
+ document.getElementById('eventSelect').innerHTML=events.map(e=>`<option>${esc(e.title)}</option>`).join('');
+ document.getElementById('scheduleList').innerHTML='<table><tr><th>الفعالية</th><th>التصنيف</th><th>الموعد</th></tr>'+events.map(e=>`<tr><td>${esc(e.title)}</td><td>${esc(e.category)}</td><td>${esc(e.when||'يحدد لاحقاً')}</td></tr>`).join('')+'</table>';
+ document.getElementById('resultList').innerHTML=results.map(r=>`<p><b>${esc(r.match)}</b> — ${esc(r.score)}</p>`).join('')||'<p class="muted">لم تُنشر نتائج بعد.</p>';
+ document.getElementById('committeeList').innerHTML=committees.map(c=>`<div class="card"><h3>${c[0]}</h3>${c[1].map(n=>`<div>• ${n}</div>`).join('')}</div>`).join('');
+ document.getElementById('registrations').innerHTML=regs.length?'<table><tr><th>الاسم</th><th>التواصل</th><th>الفعالية</th></tr>'+regs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.event)}</td></tr>`).join('')+'</table>':'لا توجد تسجيلات على هذا الجهاز.';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('regForm').addEventListener('submit',e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));regs.push(x);set('zw_regs',regs);e.target.reset();document.getElementById('regMsg').textContent='تم حفظ التسجيل على هذا الجهاز فقط.';render()});
+function login(){let ok=document.getElementById('pin').value==='1447';document.getElementById('adminPanel').style.display=ok?'block':'none';document.getElementById('loginMsg').textContent=ok?'تم فتح اللوحة التجريبية.':'رمز الدخول غير صحيح.'}
+document.getElementById('eventForm').addEventListener('submit',e=>{e.preventDefault();events.push(Object.fromEntries(new FormData(e.target)));set('zw_events',events);e.target.reset();render()});
+document.getElementById('resultForm').addEventListener('submit',e=>{e.preventDefault();results.push(Object.fromEntries(new FormData(e.target)));set('zw_results',results);e.target.reset();render()});
+render();
+</script></body></html>
