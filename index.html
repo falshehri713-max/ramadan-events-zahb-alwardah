@@ -27,7 +27,7 @@ label{display:block;color:var(--muted);font-size:14px}table{width:100%;border-co
 <p>ملتقى يجمعنا بالمحبة والمنافسة والروح الرمضانية</p><span class="tag">الموقع: ملعب زهب الوردة</span><span class="tag">1448 هـ</span></header>
 <nav>
 <button onclick="show('home')">الرئيسية</button><button onclick="show('events')">الفعاليات</button>
-<button onclick="show('register')">تسجيل المشاركين</button><button onclick="show('schedule')">الجدول</button>
+<button onclick="show('register')">تسجيل الفرق</button><button onclick="show('schedule')">الجدول</button>
 <button onclick="show('results')">النتائج</button><button onclick="show('committees')">اللجان</button><button onclick="show('admin')">الإدارة</button>
 </nav>
 <main>
@@ -38,9 +38,9 @@ label{display:block;color:var(--muted);font-size:14px}table{width:100%;border-co
 <div class="notice">تنبيه: هذه النسخة تحفظ الفعاليات والتسجيلات محلياً في المتصفح الحالي فقط؛ التعديلات لا تتزامن تلقائياً بين أجهزة الزوار.</div>
 </section>
 <section id="events" class="section"><div class="card"><h2>الفعاليات</h2><div id="eventList" class="grid"></div></div></section>
-<section id="register" class="section"><div class="card"><h2>تسجيل مشارك</h2>
-<form id="regForm"><label>الاسم الكامل</label><input name="name" required placeholder="اكتب اسمك"><label>رقم التواصل</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx">
-<label>الفعالية</label><select name="event" id="eventSelect" required></select><label>ملاحظات (اختياري)</label><textarea name="notes" rows="3"></textarea><button class="primary">إرسال التسجيل</button></form><p id="regMsg" class="muted"></p></div></section>
+<section id="register" class="section"><div class="card"><h2>تسجيل فريق</h2>
+<form id="regForm"><label>اسم الفريق</label><input name="team" required placeholder="اكتب اسم الفريق"><label>اسم قائد الفريق</label><input name="captain" required placeholder="اسم القائد"><label>رقم جوال القائد</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx">
+<label>الفعالية</label><select name="event" id="eventSelect" required></select><label>أسماء جميع أعضاء الفريق (كل اسم في سطر مستقل)</label><textarea name="members" rows="6" required placeholder="اكتب أسماء أعضاء الفريق، اسماً في كل سطر"></textarea><label>ملاحظات (اختياري)</label><textarea name="notes" rows="2"></textarea><button class="primary">إرسال تسجيل الفريق</button></form><p id="regMsg" class="muted"></p></div></section>
 <section id="schedule" class="section"><div class="card"><h2>جدول الفعاليات</h2><div id="scheduleList"></div></div></section>
 <section id="results" class="section"><div class="card"><h2>النتائج والترتيب</h2><div id="resultList"></div></div></section>
 <section id="committees" class="section"><div class="card"><h2>اللجان التنظيمية</h2><div class="grid" id="committeeList"></div></div></section>
@@ -76,13 +76,13 @@ document.getElementById('scheduleList').innerHTML='<table><tr><th>الفعالي
 document.getElementById('resultList').innerHTML=results.map(r=>'<p><b>'+esc(r.match)+'</b> — '+esc(r.score)+'</p>').join('')||'<p class="muted">لم تُنشر نتائج بعد.</p>';
 document.getElementById('adminResultList').innerHTML=results.length?results.map((r,i)=>'<div class="card"><b>'+esc(r.match)+'</b><p>'+esc(r.score)+'</p><div class="actions"><button class="gold" onclick="editResult('+i+')">تعديل</button><button class="danger" onclick="deleteResult('+i+')">حذف</button></div></div>').join(''):'لا توجد نتائج منشورة.';
 document.getElementById('committeeList').innerHTML=committees.map(c=>'<div class="card"><h3>'+c[0]+'</h3>'+c[1].map(n=>'<div>• '+n+'</div>').join('')+'</div>').join('');
-document.getElementById('registrations').innerHTML=regs.length?'<p class="small">يمكن للإدارة حذف أي تسجيل من هذا الجهاز. الحذف نهائي من هذه النسخة المحلية.</p><table><tr><th>الاسم</th><th>التواصل</th><th>الفعالية</th><th>الإجراء</th></tr>'+regs.map((r,i)=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td><td><button class="danger" onclick="deleteRegistration('+i+')">حذف المشترك</button></td></tr>').join('')+'</table>':'لا توجد تسجيلات على هذا الجهاز.';
+document.getElementById('registrations').innerHTML=regs.length?'<p class="small">يمكن للإدارة حذف أي تسجيل فريق من هذا الجهاز. الحذف نهائي من هذه النسخة المحلية.</p><table><tr><th>الفريق</th><th>القائد</th><th>الجوال</th><th>الفعالية</th><th>الأعضاء</th><th>الإجراء</th></tr>'+regs.map((r,i)=>'<tr><td>'+esc(r.team||r.name||'—')+'</td><td>'+esc(r.captain||'—')+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td><td>'+esc(r.members||'—').replace(/\n/g,'، ')+'</td><td><button class="danger" onclick="deleteRegistration('+i+')">حذف الفريق</button></td></tr>').join('')+'</table>':'لا توجد تسجيلات فرق على هذا الجهاز.';
 document.getElementById('adminEventList').innerHTML=events.length?events.map((e,i)=>'<div class="card"><h3>'+esc(e.title)+'</h3><div class="small">'+esc(e.category)+' • '+esc(e.when||'يحدد لاحقاً')+'</div><div class="actions"><button class="gold" onclick="editEvent('+i+')">تعديل</button><button class="danger" onclick="deleteEvent('+i+')">حذف</button></div></div>').join(''):'لا توجد فعاليات حالياً.';
 }
 function editEvent(i){const e=events[i],f=document.getElementById('eventForm');f.elements.editIndex.value=i;f.elements.title.value=e.title;f.elements.category.value=e.category;f.elements.date.value=e.date||'';f.elements.time.value=e.time||'';f.elements.details.value=e.details||'';document.getElementById('eventFormTitle').textContent='تعديل الفعالية';document.getElementById('saveEventBtn').textContent='حفظ التعديلات';f.scrollIntoView({behavior:'smooth'});}
 function cancelEdit(){const f=document.getElementById('eventForm');f.reset();f.elements.editIndex.value='';document.getElementById('eventFormTitle').textContent='إضافة فعالية';document.getElementById('saveEventBtn').textContent='إضافة الفعالية';}
 function deleteEvent(i){if(!confirm('هل أنت متأكد من حذف هذه الفعالية؟'))return;events.splice(i,1);set('zw_events',events);cancelEdit();render();}
-document.getElementById('regForm').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));regs.push(x);set('zw_regs',regs);e.target.reset();document.getElementById('regMsg').textContent='تم حفظ التسجيل على هذا الجهاز فقط.';render()});
+document.getElementById('regForm').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.members=x.members.split(/\r?\n/).map(n=>n.trim()).filter(Boolean).join('\n');regs.push(x);set('zw_regs',regs);e.target.reset();document.getElementById('regMsg').textContent='تم حفظ تسجيل الفريق على هذا الجهاز فقط.';render()});
 function login(){const ok=document.getElementById('pin').value==='1447';document.getElementById('adminPanel').style.display=ok?'block':'none';document.getElementById('loginMsg').textContent=ok?'تم فتح اللوحة التجريبية.':'رمز الدخول غير صحيح.';if(ok)render();}
 document.getElementById('eventForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=Object.fromEntries(new FormData(f)),i=x.editIndex;delete x.editIndex;if(i!==''){events[Number(i)]=x;}else{events.push(x);}set('zw_events',events);cancelEdit();render();});
 function editResult(i){const r=results[i],f=document.getElementById('resultForm');f.elements.editIndex.value=i;f.elements.match.value=r.match;f.elements.score.value=r.score;document.getElementById('resultFormTitle').textContent='تعديل النتيجة';document.getElementById('saveResultBtn').textContent='حفظ التعديلات';f.scrollIntoView({behavior:'smooth'});}
