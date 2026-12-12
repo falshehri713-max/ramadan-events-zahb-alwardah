@@ -1,101 +1,23 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b2418"><title>فعاليات رمضان | زهب الوردة</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12372e"><title>منصة فعاليات رمضان – زهب الوردة</title>
 <style>
-:root{--bg:#07150f;--panel:#10251a;--gold:#d8b66a;--green:#2c8a55;--text:#f5f4ed;--muted:#b9c7bc;--line:#294735}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#173b29 0,#07150f 55%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
-header{padding:26px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#081810cc}.brand{color:var(--gold);font-size:14px;letter-spacing:2px}
-.hero h1{font-size:clamp(28px,6vw,48px);margin:8px 0}.hero p{color:var(--muted);margin:0 0 18px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:#0a1b12;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 15px;border-radius:12px;font:inherit;cursor:pointer}
-button.primary{background:var(--green);border-color:#4eaa70}button.gold{background:#4a3a1c;border-color:var(--gold);color:#ffe5a4}button.danger{background:#482323;border-color:#8b4545}
-main{max-width:1050px;margin:auto;padding:22px 16px 70px}.section{display:none}.section.active{display:block}
-.card{background:linear-gradient(145deg,#11291d,#0d2017);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 10px 30px #0003}
-h2{color:var(--gold);margin:0 0 12px;font-size:24px}h3{margin:0 0 8px;color:#f5e4b6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.stat{font-size:28px;color:var(--gold);font-weight:bold}
-.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 11px;color:#d9e7dc;margin:3px;font-size:13px}
-input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #365542;background:#07150f;color:white;font:inherit;margin:5px 0 12px}
-label{display:block;color:var(--muted);font-size:14px}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--gold)}
-.notice{background:#302817;border:1px solid #80652e;padding:12px;border-radius:12px;color:#ffe6ae}footer{text-align:center;color:var(--muted);padding:24px;border-top:1px solid var(--line)}
-.small{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-@media(max-width:600px){nav{justify-content:stretch}nav button{flex:1 1 40%;font-size:14px}main{padding:14px 10px 45px}.card{padding:15px}}
-</style></head>
-<body>
-<header class="hero"><div class="brand">✦ رمضان يجمعنا ✦</div><h1>فعاليات رمضان – زهب الوردة</h1>
-<p>ملتقى يجمعنا بالمحبة والمنافسة والروح الرمضانية</p><span class="tag">الموقع: ملعب زهب الوردة</span><span class="tag">1448 هـ</span></header>
-<nav>
-<button onclick="show('home')">الرئيسية</button><button onclick="show('events')">الفعاليات</button>
-<button onclick="show('register')">تسجيل الفرق</button><button onclick="show('schedule')">الجدول</button>
-<button onclick="show('results')">النتائج</button><button onclick="show('committees')">اللجان</button><button onclick="show('admin')">الإدارة</button>
-</nav>
-<main>
-<section id="home" class="section active">
-<div class="card"><h2>أهلاً بكم في فعاليات رمضان</h2><p>منصة تنظيمية لعرض الفعاليات واستقبال تسجيل المشاركين ومتابعة الجداول والنتائج.</p><button class="primary" onclick="show('register')">سجّل مشاركتك</button></div>
-<div class="grid"><div class="card"><div class="stat" id="countEvents">0</div><div class="muted">فعالية معلنة</div></div><div class="card"><div class="stat" id="countPeople">0</div><div class="muted">مشارك مسجل على هذا الجهاز</div></div><div class="card"><div class="stat" id="countResults">0</div><div class="muted">نتيجة منشورة</div></div></div>
-<div class="card"><h2>رسالتنا</h2><p>تعزيز التواصل والتعاون، واستثمار الوقت، وإحياء أجواء رمضان من خلال البرامج الرياضية والثقافية والمجلس الرمضاني.</p></div>
-<div class="notice">تنبيه: هذه النسخة تحفظ الفعاليات والتسجيلات محلياً في المتصفح الحالي فقط؛ التعديلات لا تتزامن تلقائياً بين أجهزة الزوار.</div>
-</section>
-<section id="events" class="section"><div class="card"><h2>الفعاليات</h2><div id="eventList" class="grid"></div></div></section>
-<section id="register" class="section"><div class="card"><h2>تسجيل فريق</h2>
-<form id="regForm"><label>اسم الفريق</label><input name="team" required placeholder="اكتب اسم الفريق"><label>اسم قائد الفريق</label><input name="captain" required placeholder="اسم القائد"><label>رقم جوال القائد</label><input name="phone" required inputmode="tel" placeholder="05xxxxxxxx">
-<label>الفعالية</label><select name="event" id="eventSelect" required></select><label>أسماء جميع أعضاء الفريق (كل اسم في سطر مستقل)</label><textarea name="members" rows="6" required placeholder="اكتب أسماء أعضاء الفريق، اسماً في كل سطر"></textarea><label>ملاحظات (اختياري)</label><textarea name="notes" rows="2"></textarea><button class="primary">إرسال تسجيل الفريق</button></form><p id="regMsg" class="muted"></p></div></section>
-<section id="schedule" class="section"><div class="card"><h2>جدول الفعاليات</h2><div id="scheduleList"></div></div></section>
-<section id="results" class="section"><div class="card"><h2>النتائج والترتيب</h2><div id="resultList"></div></div></section>
-<section id="committees" class="section"><div class="card"><h2>اللجان التنظيمية</h2><div class="grid" id="committeeList"></div></div></section>
-<section id="admin" class="section">
-<div class="card"><h2>لوحة الإدارة</h2><p class="muted">دخول تجريبي محلي، وليس نظام صلاحيات آمناً للنشر.</p><label>رمز الدخول التجريبي</label><input id="pin" type="password" placeholder="أدخل الرمز"><button class="gold" onclick="login()">دخول</button><p id="loginMsg" class="small"></p></div>
-<div id="adminPanel" style="display:none">
-<div class="card"><h2 id="eventFormTitle">إضافة فعالية</h2><form id="eventForm"><input type="hidden" name="editIndex" value="">
-<label>اسم الفعالية</label><input name="title" required><label>التصنيف</label><select name="category"><option>رياضية</option><option>ثقافية</option><option>المجلس</option></select>
-<label>تاريخ الفعالية</label><input name="date" type="date"><label>وقت الفعالية</label><input name="time" type="time"><label>التفاصيل</label><textarea name="details"></textarea>
-<div class="actions"><button class="primary" id="saveEventBtn">إضافة الفعالية</button><button type="button" onclick="cancelEdit()">إلغاء التعديل</button></div></form></div>
-<div class="card"><h2>إدارة الفعاليات الحالية</h2><p class="small">يمكنك تعديل بيانات الفعالية أو حذفها من القائمة.</p><div id="adminEventList"></div></div>
-<div class="card"><h2 id="resultFormTitle">إضافة نتيجة</h2><form id="resultForm"><input type="hidden" name="editIndex" value=""><label>الفعالية / المباراة</label><input name="match" required><label>النتيجة أو الترتيب</label><input name="score" required><div class="actions"><button class="primary" id="saveResultBtn">نشر النتيجة</button><button type="button" onclick="cancelResultEdit()">إلغاء التعديل</button></div></form></div><div class="card"><h2>إدارة النتائج المنشورة</h2><div id="adminResultList"></div></div>
-<div class="card"><h2>التسجيلات على هذا الجهاز</h2><div id="registrations"></div></div>
-</div></section>
-</main><footer>فعاليات رمضان – زهب الوردة <div class="small">رمضان يجمعنا</div></footer>
+:root{--g:#12372e;--g2:#28604d;--gold:#e5c477;--bg:#f4f7f4;--ink:#1c2b23;--line:#e1e9e3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}header{background:linear-gradient(135deg,#102e27,#28604d);color:white;text-align:center;padding:28px 16px 24px;border-radius:0 0 26px 26px}.moon{font-size:28px;color:var(--gold)}h1{font-size:clamp(23px,5vw,34px);margin:5px 0}header strong{color:var(--gold)}.wrap{max-width:900px;margin:18px auto;padding:0 13px 40px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tabs button,button{font:inherit;font-weight:bold;border:0;border-radius:12px;padding:12px;background:var(--g);color:white;cursor:pointer}.tabs button{background:#e4ece6;color:var(--g)}.tabs button.active{background:var(--g);color:white}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #173d280c}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#edf4ef;border-radius:13px;padding:14px}.stat b{font-size:27px;color:var(--g)}h2{font-size:21px;margin:0 0 10px;color:var(--g)}.muted{color:#68776e;font-size:13px}.event{padding:12px 0;border-bottom:1px solid #edf1ed}label{display:block;font-weight:bold;margin:12px 0 5px}input,select{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:10px;font:inherit;background:white;color:var(--ink)}button.secondary{background:#e6eee8;color:var(--g)}button.danger{background:#9a3434}.hidden{display:none}.notice{background:#fff6df;border:1px solid #f0dfaa;padding:12px;border-radius:12px;font-size:13px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--g)}.pill{display:inline-block;background:#e8f2eb;color:#23523e;padding:4px 9px;border-radius:20px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(max-width:560px){.card{padding:14px}.tabs button{font-size:13px;padding:10px 5px}}
+</style></head><body>
+<header><div class="moon">☾ ✦ ☽</div><h1>منصة فعاليات رمضان</h1><strong>زهب الوردة</strong><p>نجتمع لنرتقي.. ونتنافس لنبدع</p></header>
+<main class="wrap"><nav class="tabs"><button class="active" data-tab="home">الرئيسية</button><button data-tab="register">تسجيل مشارك</button><button data-tab="admin">الإدارة</button></nav>
+<section id="home" class="panel"><div class="card"><h2>مرحباً بكم 🌙</h2><p>منصة موحدة للتسجيل ومتابعة برامج وفعاليات رمضان زهب الوردة.</p><div class="grid"><div class="stat"><b id="publicCount">0</b><div class="muted">تسجيلات على هذا المتصفح</div></div><div class="stat"><b>4</b><div class="muted">برامج وأنشطة مبدئية</div></div></div><div class="actions"><button onclick="openTab('register')">سجّل مشاركتك</button></div></div><div class="card"><h2>البرامج والأنشطة</h2><div class="event">🏐 بطولة كرة الطائرة</div><div class="event">🃏 مسابقة البلوت</div><div class="event">♟️ بطولة الشطرنج</div><div class="event">🏆 المسابقات الثقافية</div></div></section>
+<section id="register" class="panel hidden"><div class="card"><h2>تسجيل مشارك جديد</h2><form id="regForm"><label>اسم المشارك كاملاً</label><input id="name" required maxlength="100" placeholder="اكتب الاسم الكامل"><label>رقم الجوال</label><input id="phone" required inputmode="tel" maxlength="20" placeholder="05xxxxxxxx"><label>الفعالية</label><select id="activity" required><option value="">اختر الفعالية</option><option>بطولة كرة الطائرة</option><option>مسابقة البلوت</option><option>بطولة الشطرنج</option><option>المسابقات الثقافية</option><option>الضومنة</option><option>فعالية أخرى</option></select><button style="width:100%;margin-top:16px">إرسال التسجيل</button><p id="regMsg" class="muted" role="status"></p></form></div></section>
+<section id="admin" class="panel hidden"><div class="card" id="login"><h2>دخول الإدارة</h2><p class="muted">مدير المنصة: فايز محمد الشهري</p><label>الرقم السري</label><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="أدخل الرقم السري"><button id="loginBtn" style="width:100%;margin-top:12px">دخول</button><p id="loginMsg" class="muted"></p></div><div class="card hidden" id="dashboard"><div class="actions" style="justify-content:space-between;align-items:center"><h2>سجل المشاركين</h2><span class="pill">فايز محمد الشهري</span></div><div class="grid"><div class="stat"><b id="adminCount">0</b><div class="muted">إجمالي التسجيلات على هذا المتصفح</div></div><div class="stat"><b id="uniqueEvents">0</b><div class="muted">الفعاليات المسجل بها</div></div></div><label>البحث باسم المشارك</label><input id="search" placeholder="اكتب اسم المشارك للبحث"><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>#</th><th>اسم المشارك</th><th>رقم الجوال</th><th>الفعالية</th><th>تاريخ التسجيل</th><th>إجراء</th></tr></thead><tbody id="registrations"><tr><td colspan="6">لا توجد تسجيلات حتى الآن.</td></tr></tbody></table></div><div class="actions"><button class="secondary" id="exportBtn">تصدير إلى Excel (CSV)</button><button id="logoutBtn">تسجيل الخروج</button></div></div></section>
+<div class="notice">هذه نسخة أولية: التسجيلات محفوظة في المتصفح المستخدم فقط، ولا تظهر تلقائياً على أجهزة أخرى. يلزم ربط قاعدة بيانات مشتركة قبل فتح التسجيل العام. الرقم 1425 تجريبي وليس حماية آمنة للنشر العام.</div></main>
 <script>
-const committees=[['رئيس اللجنة',['فايز محمد الشهري']],['نائب رئيس اللجنة',['سعد أحمد الشهري']],['اللجنة الرياضية',['معيض أحمد','عايض خزيم','محمد أحمد','محمد سعيد']],['اللجنة الثقافية',['ماجد سعيد عيسى','سلمان محمد سالم','بندر سعيد عيسى','علي محمد محمد']],['اللجنة الإعلامية',['فايز الشهري']],['اللجنة المالية',['فايز الشهري']]];
-const defaults=[
-{title:'دوري كرة الطائرة',category:'رياضية',when:'يحدد لاحقاً',details:'منافسات كرة الطائرة بين المشاركين'},
-{title:'مسابقات ثقافية',category:'ثقافية',when:'يحدد لاحقاً',details:'أسئلة ومنافسات ثقافية متنوعة'},
-{title:'المجلس الرمضاني',category:'المجلس',when:'يحدد لاحقاً',details:'لقاء اجتماعي وقهوة وشاي وأجواء رمضانية'},
-{title:'ألعاب شعبية وترفيهية',category:'رياضية',when:'يحدد لاحقاً',details:'البلوت، الشطرنج، الضومنة وغيرها'}];
-const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
-const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let events=get('zw_events',defaults),regs=get('zw_regs',[]),results=get('zw_results',[]);
-function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');render();window.scrollTo(0,0)}
+const $=id=>document.getElementById(id),KEY='zahb_ramadan_participants_v2';let regs=[];try{regs=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){regs=[]}
+function save(){localStorage.setItem(KEY,JSON.stringify(regs));$('publicCount').textContent=regs.length;$('adminCount').textContent=regs.length;$('uniqueEvents').textContent=new Set(regs.map(x=>x.activity)).size}
+function openTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');if(id==='admin'&&!$('dashboard').classList.contains('hidden'))render();window.scrollTo(0,0)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
-document.getElementById('countEvents').textContent=events.length;document.getElementById('countPeople').textContent=regs.length;document.getElementById('countResults').textContent=results.length;
-document.getElementById('eventList').innerHTML=events.map(e=>'<div class="card"><span class="tag">'+esc(e.category)+'</span><h3>'+esc(e.title)+'</h3><p>'+esc(e.details||'')+'</p><div class="small">'+esc([e.date,e.time].filter(Boolean).join(' • ')||'يحدد لاحقاً')+'</div></div>').join('')||'لا توجد فعاليات حالياً';
-document.getElementById('eventSelect').innerHTML='<option value="">اختر الفعالية</option>'+events.map(e=>'<option>'+esc(e.title)+'</option>').join('');
-document.getElementById('scheduleList').innerHTML='<table><tr><th>الفعالية</th><th>التصنيف</th><th>الموعد</th></tr>'+events.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(e.category)+'</td><td>'+esc(e.when||'يحدد لاحقاً')+'</td></tr>').join('')+'</table>';
-document.getElementById('resultList').innerHTML=results.map(r=>'<p><b>'+esc(r.match)+'</b> — '+esc(r.score)+'</p>').join('')||'<p class="muted">لم تُنشر نتائج بعد.</p>';
-document.getElementById('adminResultList').innerHTML=results.length?results.map((r,i)=>'<div class="card"><b>'+esc(r.match)+'</b><p>'+esc(r.score)+'</p><div class="actions"><button class="gold" onclick="editResult('+i+')">تعديل</button><button class="danger" onclick="deleteResult('+i+')">حذف</button></div></div>').join(''):'لا توجد نتائج منشورة.';
-document.getElementById('committeeList').innerHTML=committees.map(c=>'<div class="card"><h3>'+c[0]+'</h3>'+c[1].map(n=>'<div>• '+n+'</div>').join('')+'</div>').join('');
-document.getElementById('registrations').innerHTML=regs.length?'<p class="small">يمكن للإدارة حذف أي تسجيل فريق من هذا الجهاز. الحذف نهائي من هذه النسخة المحلية.</p><table><tr><th>الفريق</th><th>القائد</th><th>الجوال</th><th>الفعالية</th><th>الأعضاء</th><th>الإجراء</th></tr>'+regs.map((r,i)=>'<tr><td>'+esc(r.team||r.name||'—')+'</td><td>'+esc(r.captain||'—')+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td><td>'+esc(r.members||'—').replace(/\n/g,'، ')+'</td><td><button class="danger" onclick="deleteRegistration('+i+')">حذف الفريق</button></td></tr>').join('')+'</table>':'لا توجد تسجيلات فرق على هذا الجهاز.';
-document.getElementById('adminEventList').innerHTML=events.length?events.map((e,i)=>'<div class="card"><h3>'+esc(e.title)+'</h3><div class="small">'+esc(e.category)+' • '+esc(e.when||'يحدد لاحقاً')+'</div><div class="actions"><button class="gold" onclick="editEvent('+i+')">تعديل</button><button class="danger" onclick="deleteEvent('+i+')">حذف</button></div></div>').join(''):'لا توجد فعاليات حالياً.';
-}
-function editEvent(i){const e=events[i],f=document.getElementById('eventForm');f.elements.editIndex.value=i;f.elements.title.value=e.title;f.elements.category.value=e.category;f.elements.date.value=e.date||'';f.elements.time.value=e.time||'';f.elements.details.value=e.details||'';document.getElementById('eventFormTitle').textContent='تعديل الفعالية';document.getElementById('saveEventBtn').textContent='حفظ التعديلات';f.scrollIntoView({behavior:'smooth'});}
-function cancelEdit(){const f=document.getElementById('eventForm');f.reset();f.elements.editIndex.value='';document.getElementById('eventFormTitle').textContent='إضافة فعالية';document.getElementById('saveEventBtn').textContent='إضافة الفعالية';}
-function deleteEvent(i){if(!confirm('هل أنت متأكد من حذف هذه الفعالية؟'))return;events.splice(i,1);set('zw_events',events);cancelEdit();render();}
-document.getElementById('regForm').addEventListener('submit',e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.members=x.members.split(/\r?\n/).map(n=>n.trim()).filter(Boolean).join('\n');regs.push(x);set('zw_regs',regs);e.target.reset();document.getElementById('regMsg').textContent='تم حفظ تسجيل الفريق على هذا الجهاز فقط.';render()});
-function login(){const ok=document.getElementById('pin').value==='1447';document.getElementById('adminPanel').style.display=ok?'block':'none';document.getElementById('loginMsg').textContent=ok?'تم فتح اللوحة التجريبية.':'رمز الدخول غير صحيح.';if(ok)render();}
-document.getElementById('eventForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=Object.fromEntries(new FormData(f)),i=x.editIndex;delete x.editIndex;if(i!==''){events[Number(i)]=x;}else{events.push(x);}set('zw_events',events);cancelEdit();render();});
-function editResult(i){const r=results[i],f=document.getElementById('resultForm');f.elements.editIndex.value=i;f.elements.match.value=r.match;f.elements.score.value=r.score;document.getElementById('resultFormTitle').textContent='تعديل النتيجة';document.getElementById('saveResultBtn').textContent='حفظ التعديلات';f.scrollIntoView({behavior:'smooth'});}
-function cancelResultEdit(){const f=document.getElementById('resultForm');f.reset();f.elements.editIndex.value='';document.getElementById('resultFormTitle').textContent='إضافة نتيجة';document.getElementById('saveResultBtn').textContent='نشر النتيجة';}
-function deleteResult(i){if(!confirm('هل أنت متأكد من حذف هذه النتيجة؟'))return;results.splice(i,1);set('zw_results',results);render();}
-document.getElementById('resultForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=Object.fromEntries(new FormData(f)),i=x.editIndex;delete x.editIndex;if(i!==''){results[Number(i)]=x;}else{results.push(x);}set('zw_results',results);cancelResultEdit();render()});
-render();
+$('regForm').addEventListener('submit',e=>{e.preventDefault();regs.push({name:$('name').value.trim(),phone:$('phone').value.trim(),activity:$('activity').value,date:new Date().toLocaleString('ar-SA')});save();$('regMsg').textContent='تم حفظ التسجيل في هذه النسخة التجريبية.';e.target.reset()});
+$('loginBtn').onclick=()=>{if($('pin').value==='1425'){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('loginMsg').textContent='';render()}else $('loginMsg').textContent='الرقم السري غير صحيح.'};
+function render(){const q=$('search').value.trim().toLowerCase(),filtered=regs.map((r,i)=>({...r,index:i})).filter(r=>r.name.toLowerCase().includes(q));$('registrations').innerHTML=filtered.length?filtered.map(r=>'<tr><td>'+(r.index+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.activity)+'</td><td>'+esc(r.date)+'</td><td><button class="danger" onclick="removeReg('+r.index+')">حذف</button></td></tr>').join(''):'<tr><td colspan="6">لا توجد نتائج مطابقة.</td></tr>';save()}
+window.removeReg=i=>{if(!confirm('هل تريد حذف هذا التسجيل؟'))return;regs.splice(i,1);save();render()};$('search').addEventListener('input',render);$('logoutBtn').onclick=()=>{$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value=''};
+$('exportBtn').onclick=()=>{const rows=[['اسم المشارك','رقم الجوال','الفعالية','تاريخ التسجيل'],...regs.map(r=>[r.name,r.phone,r.activity,r.date])],csv='\ufeff'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='مشاركو-زهب-الوردة.csv';a.click();URL.revokeObjectURL(a.href)};save();
 </script></body></html>
-function deleteRegistration(i){
- if(!Number.isInteger(i)||i<0||i>=regs.length)return;
- const name=regs[i].name||'هذا المشترك';
- if(!confirm('هل أنت متأكد من حذف تسجيل '+name+'؟ لا يمكن التراجع عن الحذف.'))return;
- regs.splice(i,1);
- set('zw_regs',regs);
- render();
-}
