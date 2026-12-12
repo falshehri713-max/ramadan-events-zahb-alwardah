@@ -75,7 +75,7 @@ document.getElementById('eventSelect').innerHTML='<option value="">اختر ال
 document.getElementById('scheduleList').innerHTML='<table><tr><th>الفعالية</th><th>التصنيف</th><th>الموعد</th></tr>'+events.map(e=>'<tr><td>'+esc(e.title)+'</td><td>'+esc(e.category)+'</td><td>'+esc(e.when||'يحدد لاحقاً')+'</td></tr>').join('')+'</table>';
 document.getElementById('resultList').innerHTML=results.map(r=>'<p><b>'+esc(r.match)+'</b> — '+esc(r.score)+'</p>').join('')||'<p class="muted">لم تُنشر نتائج بعد.</p>';
 document.getElementById('committeeList').innerHTML=committees.map(c=>'<div class="card"><h3>'+c[0]+'</h3>'+c[1].map(n=>'<div>• '+n+'</div>').join('')+'</div>').join('');
-document.getElementById('registrations').innerHTML=regs.length?'<table><tr><th>الاسم</th><th>التواصل</th><th>الفعالية</th></tr>'+regs.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td></tr>').join('')+'</table>':'لا توجد تسجيلات على هذا الجهاز.';
+document.getElementById('registrations').innerHTML=regs.length?'<p class="small">يمكن للإدارة حذف أي تسجيل من هذا الجهاز. الحذف نهائي من هذه النسخة المحلية.</p><table><tr><th>الاسم</th><th>التواصل</th><th>الفعالية</th><th>الإجراء</th></tr>'+regs.map((r,i)=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.event)+'</td><td><button class="danger" onclick="deleteRegistration('+i+')">حذف المشترك</button></td></tr>').join('')+'</table>':'لا توجد تسجيلات على هذا الجهاز.';
 document.getElementById('adminEventList').innerHTML=events.length?events.map((e,i)=>'<div class="card"><h3>'+esc(e.title)+'</h3><div class="small">'+esc(e.category)+' • '+esc(e.when||'يحدد لاحقاً')+'</div><div class="actions"><button class="gold" onclick="editEvent('+i+')">تعديل</button><button class="danger" onclick="deleteEvent('+i+')">حذف</button></div></div>').join(''):'لا توجد فعاليات حالياً.';
 }
 function editEvent(i){const e=events[i],f=document.getElementById('eventForm');f.elements.editIndex.value=i;f.elements.title.value=e.title;f.elements.category.value=e.category;f.elements.when.value=e.when||'';f.elements.details.value=e.details||'';document.getElementById('eventFormTitle').textContent='تعديل الفعالية';document.getElementById('saveEventBtn').textContent='حفظ التعديلات';f.scrollIntoView({behavior:'smooth'});}
@@ -87,3 +87,11 @@ document.getElementById('eventForm').addEventListener('submit',e=>{e.preventDefa
 document.getElementById('resultForm').addEventListener('submit',e=>{e.preventDefault();results.push(Object.fromEntries(new FormData(e.target)));set('zw_results',results);e.target.reset();render()});
 render();
 </script></body></html>
+function deleteRegistration(i){
+ if(!Number.isInteger(i)||i<0||i>=regs.length)return;
+ const name=regs[i].name||'هذا المشترك';
+ if(!confirm('هل أنت متأكد من حذف تسجيل '+name+'؟ لا يمكن التراجع عن الحذف.'))return;
+ regs.splice(i,1);
+ set('zw_regs',regs);
+ render();
+}
