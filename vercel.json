@@ -1,6 +1,7 @@
 {
   "framework": null,
   "buildCommand": "echo 'Static HTML deployment - no build step required'",
+  "outputDirectory": ".",
   "functions": {
     "api/registrations.js": {
       "maxDuration": 10
