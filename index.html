@@ -17,7 +17,24 @@ const $=id=>document.getElementById(id);let regs=[],adminPin="";
 function openTab(id){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));$(id).classList.remove('hidden');window.scrollTo(0,0)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('regForm').addEventListener('submit',async e=>{e.preventDefault();$('regMsg').textContent='جارٍ إرسال التسجيل…';try{const r=await fetch('/api/registrations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('name').value.trim(),phone:$('phone').value.trim(),activity:$('activity').value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'تعذر التسجيل');$('regMsg').textContent='تم استلام تسجيلك بنجاح. شكراً لمشاركتك.';e.target.reset()}catch(err){$('regMsg').textContent=err.message==='Failed to fetch'?'خدمة التسجيل لم تُفعّل بعد. يرجى المحاولة لاحقاً.':err.message}});
+const SUPABASE_URL='https://vfaanfqeumvvpnedcpwj.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_E6zq8OX37qeoFPzQZhJBUA_0y5xDhLY';
+$('regForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button[type="submit"],button');
+  if(btn.disabled)return;
+  const full_name=$('name').value.trim(),phone=$('phone').value.trim().replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))),activity=$('activity').value;
+  if(!full_name||!/^05[0-9]{8}$/.test(phone)||!activity){$('regMsg').textContent='أدخل الاسم ورقم جوال يبدأ بـ 05 ويتكون من 10 أرقام، واختر الفعالية.';return;}
+  btn.disabled=true;
+  $('regMsg').textContent='جارٍ إرسال التسجيل…';
+  try{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/registrations',{method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({full_name,phone,activity})});
+    if(!r.ok){let info={};try{info=await r.json()}catch(_){};console.error('Registration failed',r.status,info.code);throw new Error('تعذر حفظ التسجيل (رمز '+r.status+'). يرجى إبلاغ الإدارة.');}
+    $('regMsg').textContent='تم استلام تسجيلك بنجاح. شكراً لمشاركتك.';
+    e.target.reset();
+  }catch(err){$('regMsg').textContent=err instanceof TypeError?'تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وحاول لاحقاً.':err.message;}
+  finally{btn.disabled=false;}
+});
 $('loginBtn').onclick=async()=>{adminPin=$('pin').value;try{const r=await fetch('/api/registrations',{headers:{'x-admin-pin':adminPin}});if(!r.ok)throw new Error(r.status===401?'الرقم السري غير صحيح.': 'قاعدة البيانات أو خدمة الإدارة لم تجهز بعد.');regs=await r.json();$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('loginMsg').textContent='';render()}catch(e){$('loginMsg').textContent=e.message}};
 function render(){const q=$('search').value.trim().toLowerCase(),filtered=regs.filter(r=>r.name.toLowerCase().includes(q));$('adminCount').textContent=regs.length;$('publicCount').textContent=regs.length;$('uniqueEvents').textContent=new Set(regs.map(x=>x.activity)).size;$('registrations').innerHTML=filtered.length?filtered.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.activity)+'</td><td>'+esc(new Date(r.created_at).toLocaleString('ar-SA'))+'</td><td><button class="danger" onclick="removeReg(\''+r.id+'\')">حذف</button></td></tr>').join(''):'<tr><td colspan="6">لا توجد تسجيلات مطابقة.</td></tr>'}
 window.removeReg=async id=>{if(!confirm('هل تريد حذف هذا التسجيل؟'))return;try{const r=await fetch('/api/registrations?id='+encodeURIComponent(id),{method:'DELETE',headers:{'x-admin-pin':adminPin}});if(!r.ok)throw new Error('تعذر حذف التسجيل');regs=regs.filter(x=>x.id!==id);render()}catch(e){alert(e.message)}};
