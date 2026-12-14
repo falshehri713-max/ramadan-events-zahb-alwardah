@@ -58,4 +58,71 @@ load = async function () {
 $('refresh').onclick = load;
 $('logout').addEventListener('click', () => {
   document.getElementById('voterNames')?.remove();
-});</script></body></html>
+});loadVoterNames = async function () {
+  if (!token) return;
+  const session = token;
+  let list = $('voterNames');
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'voterNames';
+    $('stats').appendChild(list);
+  }
+  list.textContent = 'جاري التحميل...';
+  const headers = {
+    apikey: key,
+    Authorization: 'Bearer ' + session
+  };
+  try {
+    const rows = [];
+    for (let offset = 0; ; offset += 100) {
+      const r = await fetch(
+        url + '/rest/v1/ramadan_poll_votes?select=id,full_name,choice,created_at&order=created_at.desc,id.desc&limit=100&offset=' + offset,
+        {headers, cache: 'no-store'}
+      );
+      if (!r.ok) throw new Error();
+      const batch = await r.json();
+      if (token !== session) return;
+      rows.push(...batch);
+      if (batch.length < 100) break;
+    }
+    list.textContent = 'أسماء المصوتين';
+    for (const v of rows) {
+      const p = document.createElement('p');
+      p.textContent = (v.full_name || 'بدون اسم')
+        + ' — ' + (v.choice === 'yes' ? 'نعم' : 'لا')
+        + ' — ' + new Date(v.created_at).toLocaleString('ar-SA', {
+          timeZone: 'Asia/Riyadh'
+        }) + ' ';
+      const b = document.createElement('button');
+      b.textContent = 'حذف';
+      b.style.background = '#b91c1c';
+      b.onclick = async () => {
+        if (token !== session) return;
+        if (!confirm('هل تريد حذف هذا الصوت؟')) return;
+        b.disabled = true;
+        try {
+          const d = await fetch(
+            url + '/rest/v1/ramadan_poll_votes?id=eq.' + encodeURIComponent(v.id),
+            {
+              method: 'DELETE',
+              headers: {...headers, Prefer: 'return=representation'}
+            }
+          );
+          if (!d.ok) throw new Error();
+          const deleted = await d.json();
+          if (deleted.length !== 1) throw new Error();
+          await load();
+        } catch {
+          alert('تعذر حذف الصوت');
+          b.disabled = false;
+        }
+      };
+      p.appendChild(b);
+      list.appendChild(p);
+    }
+    if (!rows.length) list.textContent = 'لا توجد أصوات';
+  } catch {
+    if (token === session)
+      list.textContent = 'تعذر تحميل المصوتين';
+  }
+};</script></body></html>
