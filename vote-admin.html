@@ -3,4 +3,59 @@ let token='';const uid='1025b704-8b96-4efd-9d8e-93c97d96ff3b';
 async function load(){const t=token;if(!t)return;try{const counts=await Promise.all(['yes','no'].map(async choice=>{const r=await fetch(url+'/rest/v1/ramadan_poll_votes?select=id&choice=eq.'+choice,{method:'HEAD',headers:{apikey:key,Authorization:'Bearer '+t,Prefer:'count=exact'},cache:'no-store'});if(!r.ok)throw Error('تعذر تحميل النتائج.');const n=r.headers.get('content-range')?.split('/')[1];if(n==null||!/^\d+$/.test(n))throw Error('تعذر تأكيد العدد.');return Number(n);}));if(token!==t)return;const [y,n]=counts,total=y+n;$('counts').textContent='نعم: '+y+' ('+(total?Math.round(y/total*100):0)+'٪) — لا: '+n+' ('+(total?Math.round(n/total*100):0)+'٪) — الإجمالي: '+total;$('msg').textContent='';}catch(e){if(token===t)$('msg').textContent=e.message;}}
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('sign');b.disabled=true;try{const r=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});if(!r.ok)throw Error('تعذر تسجيل الدخول.');const s=await r.json();if(s.user?.id!==uid||!s.access_token)throw Error('الحساب غير مصرح له.');token=s.access_token;$('pass').value='';$('login').hidden=true;$('stats').hidden=false;await load();}catch(e){$('msg').textContent=e.message;}finally{b.disabled=false;}};
 $('refresh').onclick=load;$('logout').onclick=()=>{token='';$('counts').textContent='';$('stats').hidden=true;$('login').hidden=false;$('msg').textContent='';};
-</script></body></html>
+async function loadVoterNames() {
+  if (!token) return;
+  const session = token;
+  let list = document.getElementById('voterNames');
+  if (!list) {
+    list = document.createElement('div');
+    list.id = 'voterNames';
+    $('stats').appendChild(list);
+  }
+  list.textContent = 'جاري تحميل المصوتين...';
+  try {
+    const rows = [];
+    for (let offset = 0; ; offset += 100) {
+      const response = await fetch(
+        url + '/rest/v1/ramadan_poll_votes?select=full_name,choice,created_at&order=created_at.desc,id.desc&limit=100&offset=' + offset,
+        {
+          headers: {
+            apikey: key,
+            Authorization: 'Bearer ' + session
+          },
+          cache: 'no-store'
+        }
+      );
+      if (!response.ok) throw new Error();
+      const batch = await response.json();
+      rows.push(...batch);
+      if (batch.length < 100) break;
+    }
+    if (token !== session) return;
+    list.textContent = 'أسماء المصوتين:';
+    for (const vote of rows) {
+      const p = document.createElement('p');
+      p.textContent =
+        (vote.full_name || 'بدون اسم') +
+        ' — ' + (vote.choice === 'yes' ? 'نعم' : 'لا') +
+        ' — ' + new Date(vote.created_at)
+          .toLocaleString('ar-SA', {
+            timeZone: 'Asia/Riyadh'
+          });
+      list.appendChild(p);
+    }
+    if (!rows.length) list.textContent = 'لا توجد أصوات';
+  } catch {
+    if (token === session)
+      list.textContent = 'تعذر تحميل المصوتين';
+  }
+}
+const originalLoad = load;
+load = async function () {
+  await originalLoad();
+  await loadVoterNames();
+};
+$('refresh').onclick = load;
+$('logout').addEventListener('click', () => {
+  document.getElementById('voterNames')?.remove();
+});</script></body></html>
