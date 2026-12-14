@@ -69,23 +69,77 @@ small { font-size:12px; color:#52655a; }
 }
 @media (prefers-reduced-transparency:reduce) { main { background:var(--paper); backdrop-filter:none; } }
 
-/* Translucent voting panel: preserve the photograph and readable controls. */
+/* Glass voting area only; the name and submission area remains solid. */
 main:has(#vote) {
-  background:rgba(255,253,248,.64);
-  border-color:rgba(255,255,255,.62);
-  border-top-color:var(--gold);
-  backdrop-filter:blur(3px);
-  -webkit-backdrop-filter:blur(3px);
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
+  border:0;
+  padding:0;
   color:#102f26;
 }
-#vote fieldset { background:rgba(255,255,255,.42); }
-#vote fieldset label { background:rgba(255,255,255,.55); }
-#vote fieldset label:has(input:checked) { background:rgba(232,242,233,.88); }
-#vote #fullName { background:rgba(255,255,255,.85); }
-#vote small { color:#253d31; }
-@media (max-width:600px) {
-  main:has(#vote) { background:rgba(255,253,248,.64); }
+main:has(#vote) > div:first-child {
+  background:rgba(255,253,248,.59);
+  border:1px solid rgba(255,255,255,.65);
+  border-bottom:0;
+  border-top:3px solid var(--gold);
+  border-radius:24px 24px 0 0;
+  padding:15px 14px 0;
 }
+main:has(#vote) > h1,
+main:has(#vote) > h2 {
+  margin:0;
+  padding:4px 14px;
+  background:rgba(255,253,248,.59);
+  border-inline:1px solid rgba(255,255,255,.65);
+  text-shadow:0 1px 3px rgba(255,255,255,.95);
+}
+main:has(#vote) > h2 { padding-bottom:12px; }
+#vote {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  position:relative;
+  isolation:isolate;
+}
+#vote fieldset {
+  grid-column:1; grid-row:1;
+  margin:0 0 12px;
+  padding:14px 18px 18px;
+  background:rgba(255,253,248,.32);
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:0 0 24px 24px;
+  color:#102f26;
+  text-shadow:0 1px 3px rgba(255,255,255,.95);
+}
+#vote legend {
+  background:rgba(255,253,248,.76);
+  border-radius:8px;
+  padding:2px 8px;
+}
+#vote fieldset label {
+  background:rgba(255,255,255,.43);
+  border:1px solid rgba(255,255,255,.75);
+}
+#vote fieldset label:has(input:checked) {
+  background:rgba(232,242,233,.82);
+  border-color:#326b4c;
+}
+#vote::before {
+  content:"";
+  grid-column:1; grid-row:2 / 6;
+  z-index:-1;
+  border:1px solid #d6c9b3;
+  border-radius:20px;
+  background:var(--paper);
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+}
+#vote > label[for="fullName"] { grid-column:1; grid-row:2; margin:18px 18px 6px; }
+#vote #fullName { grid-column:1; grid-row:3; width:calc(100% - 36px); margin:0 18px; background:#fff; }
+#vote > p { grid-column:1; grid-row:4; margin:10px 18px; }
+#vote #send { grid-column:1; grid-row:5; width:calc(100% - 36px); margin:0 18px 18px; }
+main:has(#vote) > #msg:not(:empty) { background:var(--paper); padding:12px 16px; border-radius:12px; }
 @media (prefers-reduced-transparency:reduce) {
-  main:has(#vote), #vote fieldset, #vote fieldset label, #vote #fullName { background:var(--paper); backdrop-filter:none; -webkit-backdrop-filter:none; }
+  main:has(#vote) > div:first-child, main:has(#vote) > h1, main:has(#vote) > h2,
+  #vote fieldset, #vote legend, #vote fieldset label { background:var(--paper); }
 }
