@@ -1,4 +1,17 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تصويت رمضان زهب الوردة</title><style>body{font:17px/1.8 Tahoma,Arial,sans-serif;background:#eef4ef;color:#12372e;margin:0}main{max-width:480px;margin:40px auto;padding:24px;background:white;border-radius:22px;box-shadow:0 8px 30px #12372e18}h1{font-size:25px}button,input{font:inherit;padding:12px;border-radius:10px;box-sizing:border-box}button{background:#12372e;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}input:not([type=radio]){width:100%;border:1px solid #b8c9bf}label{display:block;margin:12px 0}fieldset{border:1px solid #cbd8ce;border-radius:12px;margin:20px 0}p{overflow-wrap:anywhere}small{color:#52655a}</style><link rel="stylesheet" href="vote-background.css?v=1"></head><body><main><div style="color:#ad8437;font-size:32px">☾ ✦</div><h1>إدارة التصويت</h1><p>زهب الوردة – فايز محمد الشهري</p><form id="login"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="pass" type="password" required autocomplete="current-password"></label><button id="sign" type="submit">دخول الإدارة</button></form><section id="stats" hidden><h2>نتائج التصويت</h2><p id="counts"></p><button id="refresh">تحديث النتائج</button> <button id="logout">خروج</button></section><p id="msg" role="status"></p></main><script>const url='https://vfaanfqeumvvpnedcpwj.supabase.co',key='sb_publishable_E6zq8OX37qeoFPzQZhJBUA_0y5xDhLY';const $=id=>document.getElementById(id);
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تصويت رمضان زهب الوردة</title><style>body{font:17px/1.8 Tahoma,Arial,sans-serif;background:#eef4ef;color:#12372e;margin:0}main{max-width:480px;margin:40px auto;padding:24px;background:white;border-radius:22px;box-shadow:0 8px 30px #12372e18}h1{font-size:25px}button,input{font:inherit;padding:12px;border-radius:10px;box-sizing:border-box}button{background:#12372e;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}input:not([type=radio]){width:100%;border:1px solid #b8c9bf}label{display:block;margin:12px 0}fieldset{border:1px solid #cbd8ce;border-radius:12px;margin:20px 0}p{overflow-wrap:anywhere}small{color:#52655a}</style><link rel="stylesheet" href="vote-background.css?v=1"><style>
+#suggestionsList,#suggestionsReport ol{padding-inline-start:24px}
+#suggestionsList li,#suggestionsReport li{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:14px}
+#exportSuggestions{width:100%}
+#suggestionsReport{display:none}
+@page{size:A4;margin:18mm}
+@media print{
+body.suggestions-print{background:white!important;color:#111!important;padding:0!important;margin:0!important;min-height:0!important}
+body.suggestions-print::before,body.suggestions-print::after,body.suggestions-print>main{display:none!important}
+body.suggestions-print>#suggestionsReport{display:block!important;direction:rtl;text-align:right;font:15px/1.9 Tahoma,Arial,sans-serif}
+#suggestionsReport h1{color:#153b30;border-bottom:2px solid #b98b46;padding-bottom:12px}
+#suggestionsReport li{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #ddd;padding-bottom:10px}
+}
+</style></head><body><main><div style="color:#ad8437;font-size:32px">☾ ✦</div><h1>إدارة التصويت</h1><p>زهب الوردة – فايز محمد الشهري</p><form id="login"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="pass" type="password" required autocomplete="current-password"></label><button id="sign" type="submit">دخول الإدارة</button></form><section id="stats" hidden><h2>نتائج التصويت</h2><p id="counts"></p><button id="refresh">تحديث النتائج</button> <button id="logout">خروج</button><section id="suggestionsSection" style="margin-top:24px;border-top:1px solid #d6c9b3;padding-top:16px"><h2>الاقتراحات</h2><p id="suggestionsCount" role="status">جاري التحميل...</p><ol id="suggestionsList"></ol><button id="exportSuggestions" type="button" disabled>حفظ الاقتراحات PDF</button><p><small>التقرير يحتوي على الاقتراحات فقط دون أسماء المصوتين، ويمكن مشاركته بعد حفظه.</small></p></section></section><p id="msg" role="status"></p></main><article id="suggestionsReport" aria-label="تقرير الاقتراحات"><h1>تقرير اقتراحات فعاليات رمضان – زهب الوردة</h1><p id="suggestionsReportMeta"></p><ol id="suggestionsReportList"></ol></article><script>const url='https://vfaanfqeumvvpnedcpwj.supabase.co',key='sb_publishable_E6zq8OX37qeoFPzQZhJBUA_0y5xDhLY';const $=id=>document.getElementById(id);
 let token='';const uid='1025b704-8b96-4efd-9d8e-93c97d96ff3b';
 async function load(){const t=token;if(!t)return;try{const counts=await Promise.all(['yes','no'].map(async choice=>{const r=await fetch(url+'/rest/v1/ramadan_poll_votes?select=id&choice=eq.'+choice,{method:'HEAD',headers:{apikey:key,Authorization:'Bearer '+t,Prefer:'count=exact'},cache:'no-store'});if(!r.ok)throw Error('تعذر تحميل النتائج.');const n=r.headers.get('content-range')?.split('/')[1];if(n==null||!/^\d+$/.test(n))throw Error('تعذر تأكيد العدد.');return Number(n);}));if(token!==t)return;const [y,n]=counts,total=y+n;$('counts').textContent='نعم: '+y+' ('+(total?Math.round(y/total*100):0)+'٪) — لا: '+n+' ('+(total?Math.round(n/total*100):0)+'٪) — الإجمالي: '+total;$('msg').textContent='';}catch(e){if(token===t)$('msg').textContent=e.message;}}
 $('login').onsubmit=async e=>{e.preventDefault();const b=$('sign');b.disabled=true;try{const r=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});if(!r.ok)throw Error('تعذر تسجيل الدخول.');const s=await r.json();if(s.user?.id!==uid||!s.access_token)throw Error('الحساب غير مصرح له.');token=s.access_token;$('pass').value='';$('login').hidden=true;$('stats').hidden=false;await load();}catch(e){$('msg').textContent=e.message;}finally{b.disabled=false;}};
@@ -68,6 +81,7 @@ $('logout').addEventListener('click', () => {
     $('stats').appendChild(list);
   }
   list.textContent = 'جاري التحميل...';
+  clearSuggestionsReport();
   const headers = {
     apikey: key,
     Authorization: 'Bearer ' + session
@@ -85,6 +99,7 @@ $('logout').addEventListener('click', () => {
       rows.push(...batch);
       if (batch.length < 100) break;
     }
+    renderSuggestionsReport(rows);
     list.textContent = 'أسماء المصوتين';
     for (const v of rows) {
       const p = document.createElement('p');
@@ -129,6 +144,36 @@ $('logout').addEventListener('click', () => {
     if (!rows.length) list.textContent = 'لا توجد أصوات';
   } catch {
     if (token === session)
-      list.textContent = 'تعذر تحميل المصوتين';
+      {list.textContent = 'تعذر تحميل المصوتين'; $('suggestionsCount').textContent='تعذر تحميل الاقتراحات';}
   }
-};</script></body></html>
+};
+function clearSuggestionsReport(){
+  $('suggestionsList').replaceChildren();
+  $('suggestionsReportList').replaceChildren();
+  $('suggestionsCount').textContent='جاري التحميل...';
+  $('exportSuggestions').disabled=true;
+  document.body.classList.remove('suggestions-print');
+}
+function renderSuggestionsReport(rows){
+  const suggestions=rows.map(v=>typeof v.suggestion==='string'?v.suggestion.trim():'').filter(Boolean);
+  $('suggestionsList').replaceChildren();
+  $('suggestionsReportList').replaceChildren();
+  for(const value of suggestions){
+    for(const target of ['suggestionsList','suggestionsReportList']){
+      const li=document.createElement('li');
+      li.textContent=value;
+      $(target).appendChild(li);
+    }
+  }
+  $('suggestionsCount').textContent=suggestions.length?'عدد الاقتراحات: '+suggestions.length:'لا توجد اقتراحات حتى الآن.';
+  $('suggestionsReportMeta').textContent='عدد الاقتراحات: '+suggestions.length+' | تاريخ التقرير: '+new Date().toLocaleDateString('ar-SA',{timeZone:'Asia/Riyadh'});
+  $('exportSuggestions').disabled=!token||!suggestions.length;
+}
+$('exportSuggestions').onclick=()=>{
+  if(!token||$('exportSuggestions').disabled)return;
+  document.body.classList.add('suggestions-print');
+  window.print();
+};
+window.addEventListener('afterprint',()=>document.body.classList.remove('suggestions-print'));
+$('logout').addEventListener('click',clearSuggestionsReport);
+</script></body></html>
