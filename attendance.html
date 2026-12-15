@@ -16,7 +16,18 @@ run('reset',async()=>{const {error}=await sb.auth.resetPasswordForEmail($('email
 run('savepass',async()=>{if($('newpass').value.length<8)throw Error('اختر كلمة مرور من ٨ أحرف على الأقل');const {error}=await sb.auth.updateUser({password:$('newpass').value});if(error)throw error;recovering=false;await show((await sb.auth.getSession()).data.session);status('تم تغيير كلمة المرور')});
 run('logout',async()=>{await sb.auth.signOut();$('password').value='';$('name').value='';$('consent').checked=false;await show(null)});
 run('refresh',load);
-$('check').onclick=async()=>{const name=$('name').value.trim();if(name.length<3||!$('consent').checked){status('أدخل اسم العرض ووافق على ظهوره في الترتيب.');return}if(!navigator.geolocation){status('المتصفح لا يدعم تحديد الموقع');return}$('check').disabled=true;status('جارٍ التحقق من موقعك…');try{const p=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));const d=await request({action:'check',name,consent:true,latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy});status(d.message);await load()}catch(e){status(e.message||'تعذر تحديد الموقع، اسمح بالوصول للموقع وحاول مرة أخرى.');$('check').disabled=false}};
+function accuratePosition(){return new Promise((resolve,reject)=>{
+ let best=Infinity,watch=null,done=false;
+ const finish=(err,p)=>{if(done)return;done=true;clearTimeout(timer);if(watch!==null)navigator.geolocation.clearWatch(watch);err?reject(err):resolve(p)};
+ const timer=setTimeout(()=>finish(Error('دقة الموقع غير كافية'+(Number.isFinite(best)?' (أفضل قراءة: '+Math.round(best)+' متر)':'')+'. فعّل الموقع الدقيق في إعدادات الجوال وافتح الصفحة في سفاري أو كروم، وحاول في مكان مفتوح.')),45000);
+ try{watch=navigator.geolocation.watchPosition(p=>{
+ if(done)return;const a=p.coords.accuracy;if(!Number.isFinite(a)||a<0)return;
+ best=Math.min(best,a);
+ if(a<=100){finish(null,p);return}
+ status('جارٍ تحسين دقة الموقع… أفضل قراءة: '+Math.round(best)+' متر. المطلوب 100 متر أو أقل. ابقَ في مكان مفتوح.');
+ },e=>{if(e.code===1)finish(Error('اسمح للموقع بالوصول إلى موقعك وفعّل الموقع الدقيق من إعدادات الجوال.'));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});if(done)navigator.geolocation.clearWatch(watch)}catch(e){finish(e)}
+})}
+$('check').onclick=async()=>{const name=$('name').value.trim();if(name.length<3||!$('consent').checked){status('أدخل اسم العرض ووافق على ظهوره في الترتيب.');return}if(!navigator.geolocation){status('المتصفح لا يدعم تحديد الموقع');return}$('check').disabled=true;status('جارٍ التحقق من موقعك…');try{const p=await accuratePosition();const d=await request({action:'check',name,consent:true,latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy});status(d.message);await load()}catch(e){status(e.message||'تعذر تحديد الموقع، اسمح بالوصول للموقع وحاول مرة أخرى.');$('check').disabled=false}};
 sb.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')recovering=true;if(event==='SIGNED_OUT')recovering=false;setTimeout(()=>show(session),0)});
 const {data}=await sb.auth.getSession();await show(data.session);
 </script></body></html>
