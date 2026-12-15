@@ -11,10 +11,11 @@ body.suggestions-print>#suggestionsReport{display:block!important;direction:rtl;
 #suggestionsReport h1{color:#153b30;border-bottom:2px solid #b98b46;padding-bottom:12px}
 #suggestionsReport li{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #ddd;padding-bottom:10px}
 }
-</style></head><body><main><div style="color:#ad8437;font-size:32px">☾ ✦</div><h1>إدارة التصويت</h1><p>زهب الوردة – فايز محمد الشهري</p><form id="login"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="pass" type="password" required autocomplete="current-password"></label><button id="sign" type="submit">دخول الإدارة</button></form><section id="stats" hidden><h2>نتائج التصويت</h2><p id="counts"></p><button id="refresh">تحديث النتائج</button> <button id="logout">خروج</button><section id="suggestionsSection" style="margin-top:24px;border-top:1px solid #d6c9b3;padding-top:16px"><h2>الاقتراحات</h2><p id="suggestionsCount" role="status">جاري التحميل...</p><ol id="suggestionsList"></ol><button id="exportSuggestions" type="button" disabled>حفظ الاقتراحات PDF</button><p><small>التقرير يحتوي على الاقتراحات فقط دون أسماء المصوتين، ويمكن مشاركته بعد حفظه.</small></p></section></section><p id="msg" role="status"></p></main><article id="suggestionsReport" aria-label="تقرير الاقتراحات"><h1>تقرير اقتراحات فعاليات رمضان – زهب الوردة</h1><p id="suggestionsReportMeta"></p><ol id="suggestionsReportList"></ol></article><script>const url='https://vfaanfqeumvvpnedcpwj.supabase.co',key='sb_publishable_E6zq8OX37qeoFPzQZhJBUA_0y5xDhLY';const $=id=>document.getElementById(id);
+</style></head><body><main><div style="color:#ad8437;font-size:32px">☾ ✦</div><h1>إدارة التصويت</h1><p>زهب الوردة – فايز محمد الشهري</p><form id="login"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="pass" type="password" required autocomplete="current-password"></label><button id="sign" type="submit">دخول الإدارة</button><button id="googleAdminLogin" type="button">تسجيل الدخول بواسطة Google</button></form><section id="stats" hidden><h2>نتائج التصويت</h2><p id="counts"></p><button id="refresh">تحديث النتائج</button> <button id="logout">خروج</button><section id="suggestionsSection" style="margin-top:24px;border-top:1px solid #d6c9b3;padding-top:16px"><h2>الاقتراحات</h2><p id="suggestionsCount" role="status">جاري التحميل...</p><ol id="suggestionsList"></ol><button id="exportSuggestions" type="button" disabled>حفظ الاقتراحات PDF</button><p><small>التقرير يحتوي على الاقتراحات فقط دون أسماء المصوتين، ويمكن مشاركته بعد حفظه.</small></p></section></section><p id="msg" role="status"></p></main><article id="suggestionsReport" aria-label="تقرير الاقتراحات"><h1>تقرير اقتراحات فعاليات رمضان – زهب الوردة</h1><p id="suggestionsReportMeta"></p><ol id="suggestionsReportList"></ol></article><script>const url='https://vfaanfqeumvvpnedcpwj.supabase.co',key='sb_publishable_E6zq8OX37qeoFPzQZhJBUA_0y5xDhLY';const $=id=>document.getElementById(id);
 let token='';const uid='1025b704-8b96-4efd-9d8e-93c97d96ff3b';
 async function load(){const t=token;if(!t)return;try{const counts=await Promise.all(['yes','no'].map(async choice=>{const r=await fetch(url+'/rest/v1/ramadan_poll_votes?select=id&choice=eq.'+choice,{method:'HEAD',headers:{apikey:key,Authorization:'Bearer '+t,Prefer:'count=exact'},cache:'no-store'});if(!r.ok)throw Error('تعذر تحميل النتائج.');const n=r.headers.get('content-range')?.split('/')[1];if(n==null||!/^\d+$/.test(n))throw Error('تعذر تأكيد العدد.');return Number(n);}));if(token!==t)return;const [y,n]=counts,total=y+n;$('counts').textContent='نعم: '+y+' ('+(total?Math.round(y/total*100):0)+'٪) — لا: '+n+' ('+(total?Math.round(n/total*100):0)+'٪) — الإجمالي: '+total;$('msg').textContent='';}catch(e){if(token===t)$('msg').textContent=e.message;}}
-$('login').onsubmit=async e=>{e.preventDefault();const b=$('sign');b.disabled=true;try{const r=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});if(!r.ok)throw Error('تعذر تسجيل الدخول.');const s=await r.json();if(s.user?.id!==uid||!s.access_token)throw Error('الحساب غير مصرح له.');token=s.access_token;$('pass').value='';$('login').hidden=true;$('stats').hidden=false;await load();}catch(e){$('msg').textContent=e.message;}finally{b.disabled=false;}};
+$('login').onsubmit=async e=>{e.preventDefault();const b=$('sign');b.disabled=true;try{const r=await fetch(url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({email:$('email').value,password:$('pass').value})});if(!r.ok)throw Error('تعذر تسجيل الدخول.');const s=await r.json();await acceptVoteAdminSession(s);}catch(e){$('msg').textContent=e.message;}finally{b.disabled=false;}};
+async function acceptVoteAdminSession(s){if(s.user?.id!==uid||!s.access_token)throw Error('الحساب غير مصرح له.');token=s.access_token;$('pass').value='';$('login').hidden=true;$('stats').hidden=false;await load();}
 $('refresh').onclick=load;$('logout').onclick=()=>{token='';$('counts').textContent='';$('stats').hidden=true;$('login').hidden=false;$('msg').textContent='';};
 async function loadVoterNames() {
   if (!token) return;
@@ -176,4 +177,51 @@ $('exportSuggestions').onclick=()=>{
 };
 window.addEventListener('afterprint',()=>document.body.classList.remove('suggestions-print'));
 $('logout').addEventListener('click',clearSuggestionsReport);
+
+/* Google OAuth: PKCE verifier is tab-local; access tokens remain in memory. */
+(function(){
+  const callbackUrl='https://falshehri713-max.github.io/ramadan-events-zahb-alwardah/vote-admin.html';
+  const storageKey='zahb-google-pkce:vote-admin.html';
+  const googleButton=$('googleAdminLogin'), passwordButton=$('sign');
+  const message=$('msg');
+  const base64url=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  function busy(value){googleButton.disabled=value;passwordButton.disabled=value;}
+  googleButton.onclick=async()=>{
+    busy(true);message.textContent='جارٍ فتح تسجيل الدخول بواسطة Google…';
+    try{
+      const verifier=base64url(crypto.getRandomValues(new Uint8Array(32)));
+      const challenge=base64url(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+      sessionStorage.setItem(storageKey,JSON.stringify({verifier,created:Date.now()}));
+      const target=new URL(url+'/auth/v1/authorize');
+      target.search=new URLSearchParams({provider:'google',redirect_to:callbackUrl,code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'}).toString();
+      location.assign(target.href);
+    }catch(e){try{sessionStorage.removeItem(storageKey);}catch(_){}message.textContent='تعذر فتح تسجيل الدخول بواسطة Google.';busy(false);}
+  };
+  async function finish(){
+    const current=new URL(location.href);
+    const code=current.searchParams.get('code');
+    const oauthError=current.searchParams.has('error')||new URLSearchParams(current.hash.slice(1)).has('error');
+    if(!code&&!oauthError)return;
+    current.searchParams.delete('code');current.searchParams.delete('error');current.searchParams.delete('error_code');current.searchParams.delete('error_description');current.hash='';
+    history.replaceState(null,'',current.pathname+current.search);
+    busy(true);
+    
+    message.textContent='جارٍ التحقق من حساب Google…';
+    let issuedToken='';
+    try{
+      const pending=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+      sessionStorage.removeItem(storageKey);
+      if(oauthError||!code||!pending||typeof pending.verifier!=='string'||Date.now()-pending.created>900000)throw Error('تعذر إكمال الدخول. ابدأ تسجيل الدخول مرة أخرى.');
+      const response=await fetch(url+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:pending.verifier})});
+      if(!response.ok)throw Error('تعذر التحقق من تسجيل الدخول بواسطة Google.');
+      const session=await response.json();issuedToken=session.access_token||'';
+      await acceptVoteAdminSession(session);
+    }catch(e){
+      token='';$('stats').hidden=true;$('login').hidden=false;clearSuggestionsReport();
+      if(issuedToken)try{await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+issuedToken}});}catch(_){}
+      message.textContent=e.message||'تعذر تسجيل الدخول.';
+    }finally{busy(false);}
+  }
+  void finish();
+})();
 </script></body></html>
