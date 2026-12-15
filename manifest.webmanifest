@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "ملتقى الزُّوكَة – زهب الوردة",
+  "short_name": "زهب الوردة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#123c30",
+  "theme_color": "#123c30",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
