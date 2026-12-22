@@ -12,26 +12,48 @@ async function record(kind,name=null){
  const r=await fetch(url,{method:'POST',headers:publicHeaders,body:JSON.stringify({browser_id:browserId,visit_id:visitId,event_kind:kind,visitor_name:name}),keepalive:true});
  if(!r.ok&&!(kind==='open'&&r.status===409))throw Error('تعذر تسجيل الزيارة');
 }
-async function pulse(){
- if(document.hidden||pending||Date.now()-lastSeen<110000)return;
- pending=true;
- try{if(!opened){await record('open');opened=true;}else{await record('heartbeat');}lastSeen=Date.now();}catch(_){}finally{pending=false;}
+let visitorName='',named=false;
+const nameKey='zahb-visitor-name';
+try{visitorName=(localStorage.getItem(nameKey)||'').trim();}catch(_){}
+if(visitorName.length<2||visitorName.length>80)visitorName='';
+async function startVisit(name){
+ if(!opened){await record('open');opened=true;}
+ if(!named){await record('name',name);named=true;}
+ lastSeen=Date.now();
 }
-const nameCard=document.createElement('div');nameCard.className='card';
-nameCard.innerHTML='<h3>مرحبًا بك في منصة الملتقى</h3><p class="muted">نسجل عدد الزيارات ومعرّفًا عشوائيًا للمتصفح لأغراض الإحصاءات. يمكنك تعريف الإدارة باسمك اختياريًا؛ لا يظهر اسمك للعامة ولا تُحسب هذه الزيارة ضمن نقاط الحضور.</p><form id="visitorNameForm"><label for="visitorNameInput">اسمك (اختياري)</label><input id="visitorNameInput" maxlength="80" minlength="2" placeholder="اكتب اسمك"><button type="submit">حفظ الاسم لهذه الزيارة</button><p id="visitorNameMsg" role="status"></p></form>';
-home.append(nameCard);
-nameCard.querySelector('form').onsubmit=async e=>{
- e.preventDefault();const input=nameCard.querySelector('input'),button=nameCard.querySelector('button'),msg=nameCard.querySelector('[role=status]'),name=input.value.trim();
- if(name.length<2){msg.textContent='اكتب اسمك أولًا.';return;}
- button.disabled=true;
- try{if(!opened){await record('open');opened=true;lastSeen=Date.now();}await record('name',name);msg.textContent='تم تسجيل اسمك لهذه الزيارة، للإدارة فقط.';}catch(_){msg.textContent='تعذر حفظ الاسم، حاول مرة أخرى.';}finally{button.disabled=false;}
+async function pulse(){
+ if(!visitorName||document.hidden||pending||Date.now()-lastSeen<110000)return;
+ pending=true;
+ try{if(!opened||!named){await startVisit(visitorName);}else{await record('heartbeat');lastSeen=Date.now();}}catch(_){}finally{pending=false;}
+}
+const gate=document.createElement('dialog');
+gate.setAttribute('aria-labelledby','visitorGateTitle');
+gate.style.cssText='width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);box-sizing:border-box;border:0;border-radius:18px;padding:24px;background:#fff;color:#12372e;box-shadow:0 12px 50px #0005;direction:rtl;margin:auto;';
+const gateStyle=document.createElement('style');
+gateStyle.textContent='dialog#visitorGate::backdrop{background:rgba(10,35,28,.88)}';
+document.head.append(gateStyle);
+gate.id='visitorGate';
+gate.innerHTML='<h2 id="visitorGateTitle">مرحبًا بك في منصة الملتقى</h2><p>يرجى كتابة اسمك للدخول إلى المنصة. يُحفظ الاسم في هذا المتصفح لتسهيل دخولك لاحقًا. الاسم وسجل الزيارات للإدارة فقط، ولا تُحسب الزيارة ضمن نقاط الحضور.</p><form id="visitorNameForm"><label for="visitorNameInput">الاسم (إلزامي)</label><input id="visitorNameInput" required maxlength="80" minlength="2" autocomplete="name" placeholder="اكتب اسمك"><button type="submit" style="width:100%;margin-top:12px">دخول المنصة</button><p id="visitorNameMsg" role="status" aria-live="polite"></p></form>';
+document.body.append(gate);
+gate.addEventListener('cancel',e=>e.preventDefault());
+function openGate(){if(!gate.open){gate.showModal();gate.querySelector('input').focus();}}
+gate.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();
+ const input=gate.querySelector('input'),button=gate.querySelector('button'),msg=gate.querySelector('[role=status]'),name=input.value.trim();
+ if(name.length<2||name.length>80){msg.textContent='يرجى كتابة اسم صحيح من حرفين إلى 80 حرفًا.';return;}
+ if(pending)return;
+ pending=true;button.disabled=true;msg.textContent='جارٍ تسجيل الدخول…';
+ try{await startVisit(name);visitorName=name;try{localStorage.setItem(nameKey,name);}catch(_){}gate.close();}
+ catch(_){msg.textContent='تعذر تسجيل الدخول. تحقق من الاتصال وحاول مرة أخرى.';}
+ finally{pending=false;button.disabled=false;}
 };
-pulse();setInterval(pulse,120000);document.addEventListener('visibilitychange',pulse);
+if(!visitorName)openGate();else pulse();
+setInterval(pulse,120000);document.addEventListener('visibilitychange',pulse);
 const menu=dash.querySelector('.admin-menu')||dash.querySelector('.actions');
 if(!menu)return;
 const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='إحصائيات زوار المنصة';menu.append(btn);
 const box=document.createElement('div');box.className='admin-group';box.hidden=true;
-box.innerHTML='<h2>إحصائيات زوار المنصة</h2><p class="muted">تبدأ الإحصاءات من تفعيل الخاصية. الزائر الفريد يُقدّر بمعرّف المتصفح، والزيارة هي فتح الصفحة. الأسماء اختيارية وغير موثقة، والنشطون هم المتصفحون خلال آخر 5 دقائق.</p><div class="grid" id="visitorStats"></div><button type="button" id="visitorRefresh" class="secondary">تحديث الإحصاءات</button><p id="visitorAdminMsg" role="status"></p><h3>آخر 7 أيام (بتوقيت السعودية)</h3><div id="visitorWeek"></div><h3>الزوار وآخر دخول</h3><div class="table-wrap"><table><thead><tr><th>الاسم المصرح به</th><th>الزيارات</th><th>آخر نشاط</th></tr></thead><tbody id="visitorRows"></tbody></table></div>';
+box.innerHTML='<h2>إحصائيات زوار المنصة</h2><p class="muted">تبدأ الإحصاءات من تفعيل الخاصية. الزائر الفريد يُقدّر بمعرّف المتصفح، والزيارة هي فتح الصفحة. الأسماء إلزامية عند أول دخول من المتصفح وغير موثقة، والنشطون هم المتصفحون خلال آخر 5 دقائق.</p><div class="grid" id="visitorStats"></div><button type="button" id="visitorRefresh" class="secondary">تحديث الإحصاءات</button><p id="visitorAdminMsg" role="status"></p><h3>آخر 7 أيام (بتوقيت السعودية)</h3><div id="visitorWeek"></div><h3>الزوار وآخر دخول</h3><div class="table-wrap"><table><thead><tr><th>الاسم المصرح به</th><th>الزيارات</th><th>آخر نشاط</th></tr></thead><tbody id="visitorRows"></tbody></table></div>';
 dash.append(box);
 const el=id=>box.querySelector('#'+id);
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
